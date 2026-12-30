@@ -280,6 +280,18 @@ namespace API {
         }
     }
 
+    libcore::Po0StatusResp Client::Po0Status(bool *rpcOK, const libcore::Po0StatusReq &request, int timeoutMs) const {
+        return channel->request<libcore::Po0StatusResp>("Po0Status", request, rpcOK, nullptr, timeoutMs);
+    }
+
+    libcore::Po0SyncResp Client::Po0Sync(bool *rpcOK, const libcore::Po0SyncReq &request, int timeoutMs) const {
+        return channel->request<libcore::Po0SyncResp>("Po0Sync", request, rpcOK, nullptr, timeoutMs);
+    }
+
+    libcore::ErrorResp Client::Po0ConfigureWatch(bool *rpcOK, const libcore::Po0WatchReq &request, int timeoutMs) const {
+        return channel->request<libcore::ErrorResp>("Po0ConfigureWatch", request, rpcOK, nullptr, timeoutMs);
+    }
+
     QString Client::Start(bool *rpcOK, const libcore::LoadConfigReq &request) {
         // The core first downloads the remote rule sets it has no copy of.
         const auto reply = channel->request<libcore::ErrorResp>("Start", request, rpcOK, nullptr, 90000);

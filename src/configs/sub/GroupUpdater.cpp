@@ -1029,12 +1029,13 @@ namespace Subscription {
             QJsonObject outbound;
             Configs::EndpointSource endpoint;
             int handshakeVia;
+            int po0Slot;
             QString display;
         };
         QList<CloneSource> sources;
         for (const auto &ent : Configs::dataManager->profilesRepo->GetProfileBatch(ids)) {
             if (ent == nullptr || ent->outbound == nullptr) continue;
-            sources.append({ent->type, ent->name, ent->outbound->ExportToJson(), ent->endpoint, ent->handshake_via, ent->outbound->DisplayTypeAndName()});
+            sources.append({ent->type, ent->name, ent->outbound->ExportToJson(), ent->endpoint, ent->handshake_via, ent->po0_slot, ent->outbound->DisplayTypeAndName()});
         }
         enqueueImport(gid, nullptr, [=] {
             ImportSink sink(gid, nullptr);
@@ -1047,6 +1048,7 @@ namespace Subscription {
                 clone->name = source.name;
                 clone->endpoint = source.endpoint;
                 clone->handshake_via = source.handshakeVia;
+                clone->po0_slot = source.po0Slot;
                 sink.add(std::move(clone));
             }
             sink.finish();

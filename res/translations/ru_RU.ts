@@ -2487,6 +2487,10 @@ Throne will restart to complete the restore.</source>
 <context>
     <name>DialogEditProfile</name>
     <message>
+        <source>po0 Whitelist Slot</source>
+        <translation>Слот белого списка po0</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Редактировать</translation>
     </message>
@@ -9400,6 +9404,18 @@ Close without saving?</source>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>Белый список po0</translation>
+    </message>
+    <message>
+        <source>po0 Whitelist Slot</source>
+        <translation>Слот белого списка po0</translation>
+    </message>
+    <message>
+        <source>po0 Whitelist Settings...</source>
+        <translation>Настройки белого списка po0...</translation>
+    </message>
     <message>
         <source>Changing the order will prevent you from restoring the order before sorting. Are you sure you want to change the order?</source>
         <translation>После изменения порядка восстановить порядок до сортировки будет невозможно. Вы уверены, что хотите изменить порядок?</translation>
@@ -18330,6 +18346,10 @@ Remove that endpoint from this routing profile as well?</source>
 </context>
 <context>
     <name>DialogRuleTester</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>Белый список po0</translation>
+    </message>
     <message numerus="yes">
         <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
         <translation>
@@ -19708,6 +19728,162 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>This file holds no OpenVPN key.</source>
         <translation>В этом файле нет ключа OpenVPN.</translation>
+    </message>
+</context>
+<context>
+    <name>Po0Service</name>
+    <message>
+        <source>Unbound</source>
+        <translation>Не привязан</translation>
+    </message>
+    <message>
+        <source>Auto (FIFO)</source>
+        <translation>Авто (FIFO)</translation>
+    </message>
+    <message>
+        <source>Fixed Slot @%1</source>
+        <translation>Фиксированный слот @%1</translation>
+    </message>
+    <message>
+        <source>Core unavailable or request timed out.</source>
+        <translation>Ядро недоступно или истекло время ожидания.</translation>
+    </message>
+</context>
+<context>
+    <name>DialogPo0Whitelist</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>Белый список po0</translation>
+    </message>
+    <message>
+        <source>Enable po0 firewall whitelist</source>
+        <translation>Включить белый список брандмауэра po0</translation>
+    </message>
+    <message>
+        <source>Token, status URL, add URL or curl command</source>
+        <translation>Токен, URL проверки или добавления либо команда curl</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Показать</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Скрыть</translation>
+    </message>
+    <message>
+        <source>Smart Paste</source>
+        <translation>Умная вставка</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Токен</translation>
+    </message>
+    <message>
+        <source>Custom API URLs (optional)</source>
+        <translation>Свои URL API (необязательно)</translation>
+    </message>
+    <message>
+        <source> min</source>
+        <translation> мин</translation>
+    </message>
+    <message>
+        <source>Keepalive interval</source>
+        <translation>Интервал обновления</translation>
+    </message>
+    <message>
+        <source>Auto whitelist on network change</source>
+        <translation>Обновлять при смене сети</translation>
+    </message>
+    <message>
+        <source>Whitelist before connecting</source>
+        <translation>Добавлять перед подключением</translation>
+    </message>
+    <message>
+        <source>Whitelist before testing</source>
+        <translation>Добавлять перед проверкой</translation>
+    </message>
+    <message>
+        <source>Read before writing (skip if already whitelisted)</source>
+        <translation>Сначала проверять наличие в списке</translation>
+    </message>
+    <message>
+        <source>Status and slot bindings</source>
+        <translation>Состояние и привязки слотов</translation>
+    </message>
+    <message>
+        <source>Query Status (Read-Only)</source>
+        <translation>Проверить (только чтение)</translation>
+    </message>
+    <message>
+        <source>Whitelist Now (Force)</source>
+        <translation>Добавить принудительно</translation>
+    </message>
+    <message>
+        <source>%1 bound profiles across %2 slots</source>
+        <translation>Привязано профилей %1, слотов %2</translation>
+    </message>
+    <message>
+        <source>Query status to see the current exit IP and whitelist.</source>
+        <translation>Запросите состояние для просмотра внешнего IP и белого списка.</translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation>Слот</translation>
+    </message>
+    <message>
+        <source>CIDR / IP</source>
+        <translation>CIDR / IP</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Состояние</translation>
+    </message>
+    <message>
+        <source>Bound Profiles</source>
+        <translation>Привязанные профили</translation>
+    </message>
+    <message>
+        <source>Enter a valid pgnfw_ token or firewall URL.</source>
+        <translation>Введите действительный токен pgnfw_ или URL брандмауэра.</translation>
+    </message>
+    <message>
+        <source>Imported the token and API URL. Check the endpoint before sending.</source>
+        <translation>Токен и URL API импортированы. Проверьте адрес перед отправкой.</translation>
+    </message>
+    <message>
+        <source>Enter valid HTTP or HTTPS API URLs without credentials.</source>
+        <translation>Введите URL API HTTP или HTTPS без учётных данных.</translation>
+    </message>
+    <message>
+        <source>Contacting the firewall…</source>
+        <translation>Подключение к брандмауэру…</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Неизвестно</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Включён</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Отключён</translation>
+    </message>
+    <message>
+        <source>Exit IP %1   •   Firewall %2   •   Slots %3/%4
+%5</source>
+        <translation>Внешний IP %1   •   Брандмауэр %2   •   Слоты %3/%4
+%5</translation>
+    </message>
+    <message>
+        <source>Current Exit</source>
+        <translation>Текущий выход</translation>
+    </message>
+    <message>
+        <source>Reconnect to apply the updated direct routes.</source>
+        <translation>Переподключитесь, чтобы применить прямые маршруты.</translation>
     </message>
 </context>
 </TS>

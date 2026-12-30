@@ -40,6 +40,10 @@ namespace API {
         // False until the GUI accepts the core's socket, which is after the core reports itself connected.
         [[nodiscard]] bool IsConnected() const;
 
+        libcore::Po0StatusResp Po0Status(bool *rpcOK, const libcore::Po0StatusReq &request, int timeoutMs) const;
+        libcore::Po0SyncResp Po0Sync(bool *rpcOK, const libcore::Po0SyncReq &request, int timeoutMs) const;
+        libcore::ErrorResp Po0ConfigureWatch(bool *rpcOK, const libcore::Po0WatchReq &request, int timeoutMs) const;
+
         // QString returns is error string
 
         QString Start(bool *rpcOK, const libcore::LoadConfigReq &request);

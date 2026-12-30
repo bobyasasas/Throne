@@ -600,6 +600,8 @@ set(PROJECT_SOURCES
         include/ui/setting/RouteDnsEditor.h
         src/ui/setting/ProcessPicker.cpp
         include/ui/setting/ProcessPicker.h
+        include/ui/setting/dialog_po0_whitelist.h
+        src/ui/setting/dialog_po0_whitelist.cpp
         src/ui/setting/dialog_rule_tester.cpp
         include/ui/setting/dialog_rule_tester.h
         src/ui/setting/dialog_compound_test.cpp
@@ -875,6 +877,8 @@ set(ENGINE_SOURCES
         src/engine/services/ImportService.cpp
         include/engine/services/GroupService.h
         src/engine/services/GroupService.cpp
+        include/engine/services/Po0Service.h
+        src/engine/services/Po0Service.cpp
         include/engine/services/ProfileService.h
         src/engine/services/ProfileService.cpp
         include/engine/services/SettingsRegistry.h

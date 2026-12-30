@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/setting/dialog_po0_whitelist.h"
 
 #include "include/ui/mainWindow/MainWindowInternal.h"
 #include "include/engine/EngineHost.h"
@@ -863,6 +864,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->menu_spmode_vpn, &QAction::triggered, this, [=,this](bool checked) { connection()->setTun(checked); });
     connect(ui->menu_qr, &QAction::triggered, this, [=,this]() { display_qr_link(false); });
 
+    connect(ui->menu_po0_whitelist, &QAction::triggered, this, [this] {
+        auto *dialog = new DialogPo0Whitelist(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->open();
+    });
+    connect(ui->menu_po0_slot, &QMenu::aboutToShow, this, &MainWindow::refreshPo0Slots);
     connect(ui->menu_server, &QMenu::aboutToShow, this, [=,this](){
         refresh_action_states();
         refresh_pin_action();

@@ -7,6 +7,8 @@
 #include "include/global/Configs.hpp"
 
 #include <QApplication>
+#include <QHostAddress>
+#include <QUrl>
 #include <QMutex>
 #include <QRegularExpression>
 #include <QScopeGuard>
@@ -39,6 +41,21 @@ namespace Configs {
         // The core points macOS's system resolver at this lo0 alias and moves the inbound behind a pf redirect from :53 (#2061).
         bool systemDnsInbound(const BuildContext &ctx) {
             return ctx.os == Darwin && ctx.tunEnabled && ctx.policy.listeners;
+        }
+
+        QJsonArray firewallRules(const SettingsValues &settings) {
+            if (!settings.po0_enabled || settings.po0_token.trimmed().isEmpty()) return {};
+            QJsonArray addresses, domains, rules;
+            for (const auto &base : po0EffectiveBases(settings.po0_api_bases)) {
+                const auto host = QUrl(base).host();
+                if (host.isEmpty()) continue;
+                const QHostAddress ip(host);
+                if (ip.isNull()) domains.append(QString::fromLatin1(QUrl::toAce(host)));
+                else addresses.append(ip.toString() + (ip.protocol() == QAbstractSocket::IPv4Protocol ? "/32" : "/128"));
+            }
+            if (!addresses.isEmpty()) rules.append(QJsonObject{{"ip_cidr", addresses}, {"outbound", tags::direct}});
+            if (!domains.isEmpty()) rules.append(QJsonObject{{"domain", domains}, {"outbound", tags::direct}});
+            return rules;
         }
 
         // preferred_by matches only during pre-match, leaving the copy inert at L4.
@@ -291,6 +308,11 @@ namespace Configs {
             routeChain = std::make_shared<RouteProfile>(*routeChain);
             const auto &routeDeps = ctx.prerequisites.routing;
 
+            auto firewall = firewallRules(settings);
+            QList<RouteRuleOrigin> firewallOrigins;
+            for (qsizetype i = 0; i < firewall.size(); ++i) firewallOrigins.append({RouteRuleOriginKind::Po0Firewall, -1, {}});
+            if (ctx.l3Bridge) firewall = withL3BridgeTwins(firewall, firewallOrigins);
+
             QJsonObject rawRouteObj;
             if (routeChain->isRaw) {
                 rawRouteObj = QString2QJsonObject(routeChain->rawRoute);
@@ -304,14 +326,20 @@ namespace Configs {
                     auto rawRules = ownRules.toArray();
                     QList<RouteRuleOrigin> origins;
                     for (qsizetype i = 0; i < rawRules.size(); i++) origins.append({RouteRuleOriginKind::RawRule, static_cast<int>(i), {}});
-                    // The raw JSON is verbatim, but bridge and endpoint tags are internal so the user cannot name them.
+                    // Keep raw rules verbatim, adding only internal bridges, firewall bypasses and endpoint gates.
                     const auto bridgeRules = ctx.bridges.singRouteRules(BridgeTagScheme::ByIngress);
                     // The core refuses rules that are no list; replaced by ours, they would be gone without a message.
                     const bool extendable = ownRules.isUndefined() || ownRules.isNull() || ownRules.isArray();
-                    if (extendable && (!bridgeRules.isEmpty() || !vpnAuxTags.isEmpty())) {
+                    if (extendable && (!bridgeRules.isEmpty() || !vpnAuxTags.isEmpty() || !firewall.isEmpty())) {
                         for (qsizetype i = 0; i < bridgeRules.size(); i++) {
                             rawRules.insert(i, bridgeRules.at(i));
                             origins.insert(i, {RouteRuleOriginKind::XrayBridge, -1, {}});
+                        }
+                        auto position = bridgeRules.size();
+                        while (position < rawRules.size() && rawRules.at(position).toObject().value("action") == "sniff") ++position;
+                        for (qsizetype i = 0; i < firewall.size(); ++i) {
+                            rawRules.insert(position + i, firewall.at(i));
+                            origins.insert(position + i, firewallOrigins.at(i));
                         }
                         for (const auto &auxTag : vpnAuxTags) {
                             rawRules.append(QJsonObject{
@@ -462,6 +490,8 @@ namespace Configs {
             appendIfSet(injected.resolve, Kind::Resolve);
             appendIfSet(injected.dnsHijack, Kind::DnsHijack);
             appendIfSet(injected.dnsInReject, Kind::DnsInboundReject);
+            for (const auto &rule : firewall) routeRules.append(rule);
+            origins.append(firewallOrigins);
             const bool originsKnown = profileOrigins.size() == profileRules.size();
             for (const auto& r : profileRules) routeRules.append(r);
             origins.append(profileOrigins);

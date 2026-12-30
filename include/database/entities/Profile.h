@@ -40,6 +40,9 @@
 #include "include/global/CountryHelper.hpp"
 
 namespace Configs {
+    constexpr int kPo0SlotUnbound = -2;
+    constexpr int kPo0SlotAuto = -1;
+
     // `latency` sentinel: egress probe failed, but the core reports the tunnel up.
     constexpr int kLatencyConnectOnly = -2;
     // `latency` sentinel: the test failed while the local network was down, so it says nothing about the profile.
@@ -68,6 +71,7 @@ namespace Configs {
         EndpointSource endpoint;
         // The profile that carries this one's handshakes, -1 for none; read it through HandshakeCarrier().
         int handshake_via = -1;
+        int po0_slot = kPo0SlotUnbound;
 
         qint64 traffic_downlink = 0;
         qint64 traffic_uplink = 0;

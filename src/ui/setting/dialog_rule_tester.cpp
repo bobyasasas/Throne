@@ -503,6 +503,8 @@ QString DialogRuleTester::originLabel(const Configs::RouteRuleOrigin &origin, co
             return tr("Raw rule %1").arg(origin.profileRule + 1);
         case Kind::XrayBridge:
             return tr("Xray bridge (Throne)");
+        case Kind::Po0Firewall:
+            return tr("po0 Whitelist");
         case Kind::ExtraCore:
             return tr("Extra Core goes direct (Throne)");
         case Kind::SystemDns:

@@ -1,6 +1,7 @@
 #include "include/ui/profile/dialog_edit_profile.h"
 
 #include "include/configs/common/Protocols.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/configs/common/utils.h"
 #include "include/configs/generate.h"
 
@@ -244,6 +245,11 @@ DialogEditProfile::DialogEditProfile(const QString &_type, int profileOrGroupId,
         deleteLater();
         return;
     }
+    const int count = Engine::Po0Service::SlotCount(Configs::dataManager->settingsRepo->po0_last_limit);
+    for (int slot = Configs::kPo0SlotUnbound; slot < count; ++slot)
+        ui->po0_slot->addItem(Engine::Po0Service::SlotName(slot), slot);
+    if (ent->po0_slot >= count) ui->po0_slot->addItem(Engine::Po0Service::SlotName(ent->po0_slot), ent->po0_slot);
+    ui->po0_slot->setCurrentIndex(qMax(0, ui->po0_slot->findData(ent->po0_slot)));
     runOnThread([self = QPointer<DialogEditProfile>(this)] {
         if (self == nullptr) return;
         self->fitToContent();
@@ -428,6 +434,7 @@ bool DialogEditProfile::onEnd() {
     if (!form->validateAll()) return false;
     if (!innerEditor->onEnd()) return false;
 
+    ent->po0_slot = ui->po0_slot->currentData().toInt();
     ent->outbound->name = ui->name->text().trimmed();
     ent->name = ent->outbound->name;
     if (hasServerAddress(type)) {

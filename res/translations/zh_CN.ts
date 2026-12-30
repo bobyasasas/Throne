@@ -2435,6 +2435,10 @@ Included: %2</source>
 <context>
     <name>DialogEditProfile</name>
     <message>
+        <source>po0 Whitelist Slot</source>
+        <translation>po0 白名单槽位</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
@@ -9318,6 +9322,18 @@ Close without saving?</source>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>po0 鸡险白名单</translation>
+    </message>
+    <message>
+        <source>po0 Whitelist Slot</source>
+        <translation>po0 白名单槽位</translation>
+    </message>
+    <message>
+        <source>po0 Whitelist Settings...</source>
+        <translation>po0 白名单设置...</translation>
+    </message>
     <message>
         <source>Changing the order will prevent you from restoring the order before sorting. Are you sure you want to change the order?</source>
         <translation>更改顺序后，将无法恢复排序前的顺序。确定想要更改顺序吗？</translation>
@@ -18072,6 +18088,10 @@ Remove that endpoint from this routing profile as well?</source>
 </context>
 <context>
     <name>DialogRuleTester</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>po0 鸡险白名单</translation>
+    </message>
     <message numerus="yes">
         <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
         <translation>
@@ -19552,6 +19572,162 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>This file holds no OpenVPN key.</source>
         <translation>此文件不包含 OpenVPN 密钥。</translation>
+    </message>
+</context>
+<context>
+    <name>Po0Service</name>
+    <message>
+        <source>Unbound</source>
+        <translation>未绑定</translation>
+    </message>
+    <message>
+        <source>Auto (FIFO)</source>
+        <translation>自动 (FIFO)</translation>
+    </message>
+    <message>
+        <source>Fixed Slot @%1</source>
+        <translation>固定槽位 @%1</translation>
+    </message>
+    <message>
+        <source>Core unavailable or request timed out.</source>
+        <translation>核心不可用或请求超时。</translation>
+    </message>
+</context>
+<context>
+    <name>DialogPo0Whitelist</name>
+    <message>
+        <source>po0 Whitelist</source>
+        <translation>po0 鸡险白名单</translation>
+    </message>
+    <message>
+        <source>Enable po0 firewall whitelist</source>
+        <translation>启用 po0 鸡险白名单</translation>
+    </message>
+    <message>
+        <source>Token, status URL, add URL or curl command</source>
+        <translation>令牌、查询或添加链接，或 curl 命令</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>隐藏</translation>
+    </message>
+    <message>
+        <source>Smart Paste</source>
+        <translation>智能粘贴</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>令牌</translation>
+    </message>
+    <message>
+        <source>Custom API URLs (optional)</source>
+        <translation>自定义 API 地址（可选）</translation>
+    </message>
+    <message>
+        <source> min</source>
+        <translation> 分钟</translation>
+    </message>
+    <message>
+        <source>Keepalive interval</source>
+        <translation>保活间隔</translation>
+    </message>
+    <message>
+        <source>Auto whitelist on network change</source>
+        <translation>网络变化时自动加入白名单</translation>
+    </message>
+    <message>
+        <source>Whitelist before connecting</source>
+        <translation>连接前加入白名单</translation>
+    </message>
+    <message>
+        <source>Whitelist before testing</source>
+        <translation>测试前加入白名单</translation>
+    </message>
+    <message>
+        <source>Read before writing (skip if already whitelisted)</source>
+        <translation>先查询再写入（已在白名单则跳过）</translation>
+    </message>
+    <message>
+        <source>Status and slot bindings</source>
+        <translation>状态与槽位绑定</translation>
+    </message>
+    <message>
+        <source>Query Status (Read-Only)</source>
+        <translation>查询状态（只读）</translation>
+    </message>
+    <message>
+        <source>Whitelist Now (Force)</source>
+        <translation>立即加入白名单（强制）</translation>
+    </message>
+    <message>
+        <source>%1 bound profiles across %2 slots</source>
+        <translation>已绑定 %1 个节点，涉及 %2 个槽位</translation>
+    </message>
+    <message>
+        <source>Query status to see the current exit IP and whitelist.</source>
+        <translation>点击查询状态，查看当前出口 IP 和白名单。</translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation>槽位</translation>
+    </message>
+    <message>
+        <source>CIDR / IP</source>
+        <translation>CIDR / IP</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Bound Profiles</source>
+        <translation>已绑定节点</translation>
+    </message>
+    <message>
+        <source>Enter a valid pgnfw_ token or firewall URL.</source>
+        <translation>请输入有效的 pgnfw_ 令牌或防火墙链接。</translation>
+    </message>
+    <message>
+        <source>Imported the token and API URL. Check the endpoint before sending.</source>
+        <translation>已导入令牌和 API 地址，请在发送前核对地址。</translation>
+    </message>
+    <message>
+        <source>Enter valid HTTP or HTTPS API URLs without credentials.</source>
+        <translation>请输入有效的 HTTP 或 HTTPS API 地址，请勿包含用户名或密码。</translation>
+    </message>
+    <message>
+        <source>Contacting the firewall…</source>
+        <translation>正在连接防火墙…</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>已禁用</translation>
+    </message>
+    <message>
+        <source>Exit IP %1   •   Firewall %2   •   Slots %3/%4
+%5</source>
+        <translation>出口 IP %1   •   防火墙%2   •   槽位 %3/%4
+%5</translation>
+    </message>
+    <message>
+        <source>Current Exit</source>
+        <translation>当前出口</translation>
+    </message>
+    <message>
+        <source>Reconnect to apply the updated direct routes.</source>
+        <translation>请重新连接以应用更新后的直连规则。</translation>
     </message>
 </context>
 </TS>

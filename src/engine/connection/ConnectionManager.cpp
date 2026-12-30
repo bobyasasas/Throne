@@ -1,6 +1,7 @@
 #include "include/engine/connection/ConnectionManager.h"
 
 #include "include/database/DatabaseManager.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/engine/connection/EngineState.h"
 #include "include/engine/connection/StartCoordinator.h"
 #include "include/engine/supervisor/CoreSupervisor.h"
@@ -62,6 +63,7 @@ namespace Engine {
     void ConnectionManager::onCoreStarted(int profileId) {
         auto &settings = Configs::dataManager->settingsRepo;
         m_coordinator->noteCoreUp();
+        if (const auto running = runningSnapshot()) Po0Service::UpdateWatcherForProfile(running);
         // The core may just have been given root, which the guard needs too.
         if (Sys::KillSwitch::instance()->failedForPrivileges()) Sys::KillSwitch::instance()->apply();
         QString tunHoldWhy;

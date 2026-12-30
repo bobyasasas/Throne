@@ -31,6 +31,7 @@ func Serve(conn net.Conn, debug bool) {
 	defer conn.Close()
 
 	startEgressMonitor()
+	defer po0Watcher.Stop()
 
 	var writeMu sync.Mutex
 
@@ -115,6 +116,9 @@ func handle[Req any, PReq interface {
 }
 
 var handlers = map[string]handlerFn{
+	"Po0Status":            handle(globalServer.Po0Status),
+	"Po0Sync":              handle(globalServer.Po0Sync),
+	"Po0ConfigureWatch":    handle(globalServer.Po0ConfigureWatch),
 	"Start":                handle(globalServer.Start),
 	"Stop":                 handle(globalServer.Stop),
 	"CheckConfig":          handle(globalServer.CheckConfig),

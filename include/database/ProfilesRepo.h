@@ -78,6 +78,7 @@ namespace Configs {
             int gid = -1;
             QString name;
             QString type;
+            int po0Slot = kPo0SlotUnbound;
         };
 
         // The ids that exist, in ids order, without loading a profile: live objects as they are, the rest from their rows.

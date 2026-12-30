@@ -1,6 +1,7 @@
 #include "include/engine/services/SettingsService.h"
 
 #include "include/database/SettingsSchema.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/engine/EngineEvents.h"
 #include "include/engine/EngineHost.h"
 #include "include/engine/ThreadCheck.h"
@@ -40,6 +41,8 @@ namespace Engine::SettingsService {
                                                 ((effects & Schema::RestartTun) != 0 && settings.spmode_vpn));
         }
         if (engine != nullptr) engine->applySettingsEffects(changed, effects, options.interactive);
+        if (engine && !changed.filter(QStringLiteral("po0_")).isEmpty())
+            Po0Service::UpdateWatcherForProfile(engine->runningSnapshot());
         EngineEvents::SettingsChanged(changed);
         LOG_INFO(QStringLiteral("Settings changed: %1").arg(changed.join(QStringLiteral(", "))));
         return std::nullopt;

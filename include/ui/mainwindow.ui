@@ -709,6 +709,7 @@ QToolButton::menu-indicator {
      <string>Settings</string>
     </property>
     <addaction name="menu_basic_settings"/>
+    <addaction name="menu_po0_whitelist"/>
     <addaction name="menu_routing_settings"/>
     <addaction name="menu_vpn_settings"/>
     <addaction name="menu_preset_settings"/>
@@ -744,6 +745,9 @@ QToolButton::menu-indicator {
      <addaction name="separator"/>
      <addaction name="menu_export_config"/>
     </widget>
+    <widget class="QMenu" name="menu_po0_slot">
+     <property name="title"><string>po0 Whitelist Slot</string></property>
+    </widget>
     <widget class="QMenu" name="menu_move_to_group">
      <property name="title">
       <string>Move to group</string>
@@ -759,6 +763,7 @@ QToolButton::menu-indicator {
     <addaction name="menu_clone"/>
     <addaction name="menu_pin"/>
     <addaction name="menu_move_to_group"/>
+    <addaction name="menu_po0_slot"/>
     <addaction name="separator"/>
     <addaction name="menu_reset_traffic"/>
     <addaction name="menu_delete"/>
@@ -883,6 +888,9 @@ QToolButton::menu-indicator {
    <property name="text">
     <string>Show window</string>
    </property>
+  </action>
+  <action name="menu_po0_whitelist">
+   <property name="text"><string>po0 Whitelist</string></property>
   </action>
   <action name="menu_basic_settings">
    <property name="text">

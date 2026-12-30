@@ -37,6 +37,8 @@ namespace Engine::ProfileService {
     // Main thread. Swaps an edited CloneProfile copy into its profile; group, traffic and selector records stay, results of another server go.
     std::optional<ServiceError> Commit(const std::shared_ptr<Configs::Profile> &draft);
 
+    std::optional<ServiceError> SetPo0Slot(const QList<int> &profileIds, int slot);
+
     // Main thread. Saves edited live profiles and returns the first failure (not_found, internal); the others are still saved.
     std::optional<ServiceError> Save(const QList<std::shared_ptr<Configs::Profile>> &profiles);
 

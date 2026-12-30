@@ -1,6 +1,7 @@
 #include "include/engine/tests/TestRunner.h"
 
 #include "include/api/RPC.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/configs/AutoSelectorPlan.h"
 #include "include/configs/HopPath.h"
 #include "include/configs/common/DnsTunnel.h"
@@ -791,6 +792,7 @@ namespace Engine {
         resetSession(true);
 
         runOnNewThread([this, hops, gid, onDone] {
+            Po0Service::BeforeTests(hops, stopRequested_);
             ChainStepReport report;
             const auto build = Configs::BuildChainStepTestConfig(hops, gid);
             report.error = build.error;
@@ -835,6 +837,7 @@ namespace Engine {
         if (profileIDs.isEmpty() || !beginSession(interactive, waitForSession)) return testRunnerRefuse([&onFinished] { onFinished({}); });
 
         runOnNewThread([this, kind, profileIDs, onFinished, onResult] {
+            Po0Service::BeforeTests(profileIDs, stopRequested_);
             const bool isUrl = kind == TestKind::Latency;
             const auto tested = latencyPass(kind, profileIDs, onResult);
             // Results are set on the main thread, and everything below reads them.
@@ -885,6 +888,7 @@ namespace Engine {
         if (!beginSession(interactive)) return testRunnerRefuse(onFinished);
 
         runOnNewThread([this, profileIDs, testCurrent, onFinished] {
+            Po0Service::BeforeTests(profileIDs, stopRequested_);
             observer_->testPanelSeeded(TestKind::Service, profileIDs.size(), profileIDs);
             observer_->testViewChanged(true);
 
@@ -924,6 +928,7 @@ namespace Engine {
         testingCurrent_.store(testCurrent);
 
         runOnNewThread([this, profileIDs, testCurrent, onFinished] {
+            Po0Service::BeforeTests(profileIDs, stopRequested_);
             QHash<int, QList<int>> tested;
             if (testCurrent) {
                 observer_->testPanelSeeded(TestKind::Speed, 1, profileIDs);
@@ -970,6 +975,7 @@ namespace Engine {
         if (!beginSession(interactive)) return testRunnerRefuse(onFinished);
 
         runOnNewThread([this, profileIDs, plan, onFinished] {
+            Po0Service::BeforeTests(profileIDs, stopRequested_);
             const auto& repo = Configs::dataManager->profilesRepo;
             QList<int> passed = profileIDs;
             QHash<int, QList<int>> urlTested;

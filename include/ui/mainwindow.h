@@ -419,6 +419,7 @@ private:
     void refresh_window_title();
     void refresh_tray_tooltip();
     void refresh_pin_action();
+    void refreshPo0Slots();
     void refresh_action_states();
 
     // The one selected profile when it is a WARP profile, else nullptr.

@@ -10,6 +10,7 @@ namespace Configs
         RawRule,
         XrayBridge,
         ExtraCore,
+        Po0Firewall,
         SystemDns,
         Sniff,
         Resolve,

@@ -50,6 +50,15 @@ namespace Configs::SettingsSchema {
             const Custom shortcuts{serializeShortcuts, parseShortcuts, copyShortcuts};
             const Custom vlessPreference{serializeVlessPreference, parseVlessPreference, copyVlessPreference};
             return {
+                {"po0_enabled", &SettingsValues::po0_enabled, Device, RestartProfile},
+                {"po0_token", &SettingsValues::po0_token, Device, RestartProfile},
+                {"po0_api_bases", &SettingsValues::po0_api_bases, Device, RestartProfile},
+                {"po0_interval_minutes", &SettingsValues::po0_interval_minutes, Device, NoEffect, IntRange{1, 1440}},
+                {"po0_auto_on_network_change", &SettingsValues::po0_auto_on_network_change, Device},
+                {"po0_pre_connect", &SettingsValues::po0_pre_connect, Device},
+                {"po0_pre_test", &SettingsValues::po0_pre_test, Device},
+                {"po0_read_before_write", &SettingsValues::po0_read_before_write, Device},
+                {"po0_last_limit", &SettingsValues::po0_last_limit, Device},
                 {"main_window_geometry", &SettingsValues::mainWindowGeometry, Host},
                 {"log_level", &SettingsValues::log_level, Host, RestartProfile},
                 {"test_url", &SettingsValues::test_latency_url},

@@ -13,6 +13,10 @@
 #endif
 
 namespace Configs {
+    inline QStringList po0EffectiveBases(const QStringList &bases) {
+        return bases.isEmpty() ? QStringList{"https://43.142.1.200/api/firewall", "https://124.221.69.228/api/firewall"} : bases;
+    }
+
     // Loopback/broadcast are deliberately absent: routing them into the tun breaks the sing-box <-> Xray bridges and local DNS.
     inline QStringList defaultTunPrivateRanges() {
         return {"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "224.0.0.0/4",
@@ -22,6 +26,16 @@ namespace Configs {
     // Every persisted setting with its default; SettingsSchema maps each member to its database key. Copyable, so a window
     // can edit a snapshot and commit only what the user changed.
     struct SettingsValues {
+        bool po0_enabled = false;
+        QString po0_token;
+        QStringList po0_api_bases;
+        int po0_interval_minutes = 10;
+        bool po0_auto_on_network_change = true;
+        bool po0_pre_connect = true;
+        bool po0_pre_test = true;
+        bool po0_read_before_write = true;
+        int po0_last_limit = 5;
+
         QString mainWindowGeometry;
         QString log_level = "info";
         QString test_latency_url = "http://cp.cloudflare.com/";

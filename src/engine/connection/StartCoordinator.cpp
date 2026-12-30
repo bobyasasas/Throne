@@ -1,6 +1,7 @@
 #include "include/engine/connection/StartCoordinator.h"
 
 #include "include/api/RPC.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/api/remote/Server.hpp"
 #include "include/configs/common/xrayStreamSetting.h"
 #include "include/configs/generate.h"
@@ -235,6 +236,10 @@ namespace Engine {
             if (!resolved.interactive && !error.isEmpty()) MW_show_log(error);
             runOnUiThread([=, this] { emit startFinished(resolved.serial, resolved.profileId, outcome, error); });
         };
+        const auto &settings = *Configs::dataManager->settingsRepo;
+        const auto po0 = Po0Service::FromSettings(settings);
+        const int slot = ent->po0_slot;
+        const bool syncPo0 = settings.po0_enabled && settings.po0_pre_connect && !po0.token.isEmpty() && slot >= Configs::kPo0SlotAuto;
         auto profile_start_stage2 = [=, this](const Engine::SlowOperation &slowStart) {
             // Before the core starts, so that a change to any of them meanwhile gets its restart hint.
             Configs::SetRunningProfiles(result->involvedProfiles);
@@ -282,6 +287,7 @@ namespace Engine {
                 req.extra_no_out = result->extraCoreData->noLog;
             }
             bool rpcOK;
+            if (syncPo0) Po0Service::SyncSlot(po0, slot, false, 6000);
             const QString error = API::defaultClient->Start(&rpcOK, req);
             // Queued ahead of every dialog below, so none of them can be shown over the prompt.
             runOnUiThread([slowStart] { slowStart.dismiss(); });
@@ -355,6 +361,7 @@ namespace Engine {
                 // The profile object outlives the run, so an earlier run's answer would linger, for good with the lookup off.
                 ent->runningCountryInfo.clear();
                 clearRestartNotedBy(hintEpoch);
+                Po0Service::UpdateWatcherForProfile(ent);
                 m_vpnAuth->noteRunStarted();
                 emit statusChanged();
                 emit profileRowsChanged({ent->id});
@@ -555,6 +562,7 @@ namespace Engine {
         const int rpcTimeoutMs = options.rpcTimeoutMs;
         const bool skipTests = options.skipTests;
         const auto id = m_state->running()->id;
+        Po0Service::UpdateWatcherForProfile(nullptr);
 
         auto profile_stop_stage2 = [=,this](const Engine::SlowOperation &slowStop) {
             if (!skipTests && m_tests->isTestingCurrent()) {

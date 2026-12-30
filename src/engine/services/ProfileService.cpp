@@ -1,6 +1,7 @@
 #include "include/engine/services/ProfileService.h"
 
 #include <QCoreApplication>
+#include "include/engine/services/Po0Service.h"
 #include <QHash>
 #include <QSet>
 #include <QTimer>
@@ -85,12 +86,15 @@ namespace Engine::ProfileService {
             live->type = draft.type;
             live->endpoint = draft.endpoint;
             live->handshake_via = draft.handshake_via;
+            live->po0_slot = draft.po0_slot;
             live->outbound = draft.outbound;
             live->outbound->profile_id = live->id;
             live->name = live->outbound->name;
             if (profileServiceServer(*live) != profileServiceServer(before)) live->ClearTestResults();
             auto refusal = Save({live});
             if (refusal) *live = before;
+            else if (live->po0_slot != before.po0_slot && host() && host()->runningSnapshot() == live)
+                Po0Service::UpdateWatcherForProfile(live);
             // A job on another thread may still read it through a plain pointer.
             QTimer::singleShot(2 * 60 * 1000, QCoreApplication::instance(), [replaced = refusal ? draft.outbound : before.outbound] {});
             return refusal;
@@ -226,6 +230,29 @@ namespace Engine::ProfileService {
         Configs::RepositionLater(saved, Configs::SortInput::Config);
         if (auto *engine = host(); engine != nullptr && usedByRunning) engine->noteRestartNeeded(RestartReason::Profile);
         EngineEvents::ProfilesChanged(savedIds);
+        return failure;
+    }
+
+    std::optional<ServiceError> SetPo0Slot(const QList<int> &profileIds, int slot) {
+        ENGINE_CHECK_MAIN_THREAD();
+        if (auto refusal = profileServiceEditing(profileIds)) return refusal;
+        auto &repo = *Configs::dataManager->profilesRepo;
+        const auto running = host() ? host()->runningSnapshot() : nullptr;
+        QList<int> changed;
+        std::optional<ServiceError> failure;
+        for (const auto &profile : repo.GetProfileBatch(profileIds)) {
+            const int previous = profile->po0_slot;
+            if (previous == slot) continue;
+            profile->po0_slot = slot;
+            if (!repo.Save(profile)) {
+                profile->po0_slot = previous;
+                failure = ServiceError{500, QStringLiteral("internal"), QStringLiteral("Could not save the profile")};
+                continue;
+            }
+            changed.append(profile->id);
+            if (profile == running) Po0Service::UpdateWatcherForProfile(profile);
+        }
+        if (!changed.isEmpty()) EngineEvents::ProfilesChanged(changed);
         return failure;
     }
 
@@ -420,6 +447,7 @@ namespace Engine::ProfileService {
 
         parsedProfile->endpoint = profile->endpoint;
         parsedProfile->handshake_via = profile->handshake_via;
+        parsedProfile->po0_slot = profile->po0_slot;
         if (auto refusal = profileServiceSwap(profile, *parsedProfile)) return refusal;
         if (applied != nullptr) applied->warnings = warnings;
         return std::nullopt;

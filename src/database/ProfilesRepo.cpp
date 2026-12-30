@@ -40,6 +40,7 @@ namespace Configs {
                 {"endpoint_json", "TEXT NOT NULL DEFAULT '{}'", [](const Profile& p) { return EntityJsonText(p.endpoint.ToJson()); },
                  [](Profile& p, const Value& value) { p.endpoint = EndpointSource::FromJson(EntityJson(value).object()); }},
                 Column::text<&Profile::service_checks>("service_checks", "TEXT NOT NULL DEFAULT ''"),
+                Column::number<&Profile::po0_slot>("po0_slot", "INTEGER NOT NULL DEFAULT -2"),
                 Column::number<&Profile::handshake_via>("handshake_via", "INTEGER NOT NULL DEFAULT -1"),
             }, "FOREIGN KEY(gid) REFERENCES groups(id) ON DELETE CASCADE");
             return table;
@@ -81,6 +82,7 @@ namespace Configs {
         clone->name = source.name;
         clone->endpoint = source.endpoint;
         clone->handshake_via = source.handshake_via;
+        clone->po0_slot = source.po0_slot;
         // ResolveVpnCredentials finds the in-memory credential override by the original profile's id.
         clone->outbound->profile_id = source.id >= 0 ? source.id : source.outbound->profile_id;
         return clone;
@@ -247,15 +249,15 @@ namespace Configs {
         for (const int id : ids) {
             if (const auto it = identityMap.find(id); it != identityMap.end()) {
                 if (const auto live = it->second.lock()) {
-                    byId[id] = {id, live->gid, live->outbound != nullptr ? live->outbound->name : live->name, live->type};
+                    byId[id] = {id, live->gid, live->outbound != nullptr ? live->outbound->name : live->name, live->type, live->po0_slot};
                     continue;
                 }
             }
             missingIds.append(id);
         }
-        db.readByIds("SELECT id, gid, name, type FROM profiles", missingIds, [&byId](SQLite::Statement& row) {
+        db.readByIds("SELECT id, gid, name, type, po0_slot FROM profiles", missingIds, [&byId](SQLite::Statement& row) {
             const int id = row.getColumn(0).getInt();
-            byId[id] = {id, row.getColumn(1).getInt(), QString::fromUtf8(row.getColumn(2).getText()), QString::fromUtf8(row.getColumn(3).getText())};
+            byId[id] = {id, row.getColumn(1).getInt(), QString::fromUtf8(row.getColumn(2).getText()), QString::fromUtf8(row.getColumn(3).getText()), row.getColumn(4).getInt()};
         });
 
         QList<Brief> result;

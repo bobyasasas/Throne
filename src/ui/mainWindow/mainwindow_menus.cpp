@@ -19,6 +19,7 @@
 #include "include/engine/services/GroupService.h"
 #include "include/engine/services/ImportService.h"
 #include "include/engine/services/ProfileService.h"
+#include "include/engine/services/Po0Service.h"
 #include "include/engine/services/SettingsService.h"
 #include "include/engine/services/WarpService.h"
 #include "include/global/RunningProfiles.hpp"
@@ -140,6 +141,29 @@ void MainWindow::showProfilesContextMenu(const QPoint &pos) {
     });
 
     ui->menu_server->popup(globalPos);
+}
+
+void MainWindow::refreshPo0Slots() {
+    auto *menu = ui->menu_po0_slot;
+    menu->clear();
+    const auto ids = get_now_selected_list();
+    const auto profiles = Configs::dataManager->profilesRepo->GetProfileBriefs(ids);
+    QSet<int> bindings;
+    for (const auto &profile : profiles) bindings.insert(profile.po0Slot);
+    const int count = Engine::Po0Service::SlotCount(Configs::dataManager->settingsRepo->po0_last_limit);
+    for (int slot = Configs::kPo0SlotUnbound; slot < count; ++slot) {
+        if (slot == 0) menu->addSeparator();
+        auto *action = menu->addAction(Engine::Po0Service::SlotName(slot));
+        action->setEnabled(!profiles.isEmpty());
+        action->setCheckable(true);
+        action->setChecked(bindings.size() == 1 && bindings.contains(slot));
+        connect(action, &QAction::triggered, this, [this, ids, slot] {
+            if (const auto error = Engine::ProfileService::SetPo0Slot(ids, slot))
+                MessageBoxWarning(tr("po0 Whitelist Slot"), SaveRefusalText(*error));
+        });
+    }
+    menu->addSeparator();
+    connect(menu->addAction(tr("po0 Whitelist Settings...")), &QAction::triggered, ui->menu_po0_whitelist, &QAction::trigger);
 }
 
 void MainWindow::on_menu_server_aboutToHide() {
