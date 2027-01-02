@@ -312,6 +312,7 @@ jobs:
         run: |
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Setup compiler cache
         uses: hendrikmuhs/ccache-action@v1.2.24
         with:
@@ -365,10 +366,11 @@ jobs:
             DEST="$PWD/out/$suffix" DEST_SUFFIX="$suffix" ARCH="$osx_arch" ./script/deploy_macos.sh
 
             echo "=== Zipping macos-$goarch ==="
+            local out_zip="$PWD/packed/Throne-${INPUT_VERSION}-macos-${goarch}.zip"
             rm -rf .pack-stage
             mkdir -p .pack-stage/Throne
             mv "$PWD/out/$suffix/Throne.app" .pack-stage/Throne/
-            (cd .pack-stage && zip -q --symlinks -r "$PWD/../packed/Throne-${INPUT_VERSION}-macos-${goarch}.zip" Throne)
+            (cd .pack-stage && zip -q --symlinks -r "$out_zip" Throne)
             rm -rf .pack-stage
           }
 
@@ -384,14 +386,20 @@ jobs:
           compression-level: 0
 
   bundle:
-    name: Bundle Windows & macOS Artifacts
+    name: Bundle & Publish GitHub Release
     runs-on: ubuntu-latest
     needs:
+      - changelog
       - pack-windows
       - build-macos
     if: ${{ !cancelled() && (needs.pack-windows.result == 'success' || needs.build-macos.result == 'success') }}
     permissions:
-      contents: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.changelog.outputs.version }}-po0
+      WIN_RESULT: ${{ needs.pack-windows.result }}
+      MAC_RESULT: ${{ needs.build-macos.result }}
     steps:
       - name: Download Packed Artifacts
         uses: actions/download-artifact@v8.0.2
@@ -408,3 +416,29 @@ jobs:
           path: deployment
           if-no-files-found: error
           compression-level: 0
+      - name: Publish GitHub Release
+        run: |
+          set -euo pipefail
+          NOTES=$(cat <<EOF
+          Throne ${RELEASE_TAG} (based on upstream ${RELEASE_TAG%-po0}) with native **po0 firewall whitelist** and **per-node slot binding**.
+
+          - Commit: \`${GITHUB_SHA}\`
+          - Windows pack: \`${WIN_RESULT}\`
+          - macOS (arm64 + x86_64) pack: \`${MAC_RESULT}\`
+          EOF
+          )
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" deployment/Throne-* --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit "${RELEASE_TAG}" --target "${GITHUB_SHA}" --notes "${NOTES}" --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${RELEASE_TAG}" deployment/Throne-* \
+              --target "${GITHUB_SHA}" \
+              --title "Throne ${RELEASE_TAG}" \
+              --notes "${NOTES}" \
+              --repo "${GITHUB_REPOSITORY}"
+          fi
+      - name: Fail if any platform build failed
+        if: ${{ needs.pack-windows.result != 'success' || needs.build-macos.result != 'success' }}
+        run: |
+          echo "::error::Not all platforms succeeded (windows=${WIN_RESULT}, macos=${MAC_RESULT}); succeeded packages were still uploaded to Release ${RELEASE_TAG}."
+          exit 1
