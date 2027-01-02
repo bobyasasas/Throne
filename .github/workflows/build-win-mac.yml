@@ -271,6 +271,7 @@ jobs:
   build-macos:
     name: Build & Pack macOS (arm64 + x86_64)
     runs-on: macos-15-intel
+    timeout-minutes: 45
     needs:
       - changelog
       - dashboard
@@ -279,7 +280,6 @@ jobs:
     env:
       INPUT_VERSION: ${{ needs.changelog.outputs.version }}
       QT_VERSION: "6.12.1_legacy"
-      LAUNCHER_ARGS: "-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
     steps:
       - name: Checking out sources
         uses: actions/checkout@v7.0.1
@@ -313,12 +313,6 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: Setup compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.24
-        with:
-          key: darwin-universal-${{ env.QT_VERSION }}
-          variant: ccache
-          max-size: 500M
       - name: macOS - Cache Qt
         id: cache-macqt
         uses: actions/cache@v6.1.0
@@ -357,8 +351,7 @@ jobs:
             (
               cd build
               cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNKR_PACKAGE_MACOS=1 \
-                -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_OSX_ARCHITECTURES="$osx_arch" \
-                $LAUNCHER_ARGS ..
+                -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_OSX_ARCHITECTURES="$osx_arch" ..
               ninja
             )
 
